@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * openses: the OpenSES command line. Sends email, shows what happened to it, and manages
- * contacts, templates, sequences, suppressions, the inbox and webhooks through the public API.
+ * contacts, templates, automations, suppressions, the inbox and webhooks through the public API.
  *
  * The API key comes from --api-key, then OPENSES_API_KEY, then the file `openses login` wrote.
  * The API address comes from --api-url, then OPENSES_API_URL, then that file, then OpenSES Cloud.
@@ -40,8 +40,8 @@ Audience
   contacts list                 --q, --topic, --subscribed, --unsubscribed, --domain, --limit, --page
   contacts add <email>          --name, --company, --topic <name>…, --prop key=value…, --domain
   contacts get|unsubscribe|rm <id>
-  sequences list                --domain
-  sequences enroll|stop <id> <email or contact id>
+  automations list              --domain
+  automations enroll|stop <id> <email or contact id>
   suppressions list             --q, --reason bounce|complaint|manual, --limit, --page
   suppressions add <email>      --note <text>
   suppressions rm <email>
@@ -254,13 +254,14 @@ async function run(argv) {
       return show(r, table(r.data, [["id", (c) => c.id, 30], ["email", (c) => c.email, 36], ["name", (c) => c.name, 24], ["subscribed", (c) => (c.subscribed ? "yes" : "no")], ["topics", (c) => c.topics.join(", "), 30]]) + footer(r));
     }
 
-    case "sequences": {
+    case "automations":
+    case "sequences": { // the name from before Sequences became Automations
       if (sub === "enroll" || sub === "stop") {
-        const r = await call(cfg, "POST", `/sequences/${encodeURIComponent(need(rest[1], "the sequence id"))}/${sub}`, { body: who(need(rest[2], "an email address or contact id")) });
+        const r = await call(cfg, "POST", `/automations/${encodeURIComponent(need(rest[1], "the automation id"))}/${sub}`, { body: who(need(rest[2], "an email address or contact id")) });
         return show(r, sub === "enroll" ? (r.enrolled ? `Enrolled ${r.contact_id}.` : "Already enrolled.") : r.stopped ? `Stopped for ${r.contact_id}.` : "Was not enrolled.");
       }
-      if (sub && sub !== "list") throw usage(`Unknown: sequences ${sub}.`);
-      const r = await call(cfg, "GET", "/sequences", { query: { domain: f.domain } });
+      if (sub && sub !== "list") throw usage(`Unknown: automations ${sub}.`);
+      const r = await call(cfg, "GET", "/automations", { query: { domain: f.domain } });
       return show(r, table(r.data, [["id", (s) => s.id, 30], ["name", (s) => s.name, 34], ["status", (s) => s.status], ["steps", (s) => s.steps], ["active", (s) => s.active], ["completed", (s) => s.completed], ["replied", (s) => s.replied], ["domain", (s) => s.domain]]));
     }
 

@@ -109,7 +109,7 @@ test("commands reach the routes the API serves", async () => {
     assert.deepEqual(a.seen.map((r) => `${r.method} ${r.url}`), [
       "GET /v1/emails/em_1", "POST /v1/emails/em_1/cancel",
       "GET /v1/contacts?topic=News&subscribed=false", "POST /v1/contacts", "POST /v1/contacts/c1/unsubscribe", "DELETE /v1/contacts/c1",
-      "POST /v1/sequences/s1/enroll", "POST /v1/sequences/s1/stop",
+      "POST /v1/automations/s1/enroll", "POST /v1/automations/s1/stop",
       "POST /v1/suppressions", "DELETE /v1/suppressions/a%2Bb%40example.com",
       "PUT /v1/templates", "POST /v1/threads/t1/reply", "PATCH /v1/threads/t1",
       "POST /v1/webhooks", "DELETE /v1/webhooks/wh1", "GET /v1/domains", "GET /v1/topics", "GET /v1/inboxes",

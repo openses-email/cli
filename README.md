@@ -1,6 +1,6 @@
 # openses-cli
 
-The command line for [OpenSES](https://openses.email), the open-source email platform on your own Amazon SES. Send email, see what happened to it, manage contacts, sequences and suppressions, and answer the inbox from a terminal or a script.
+The command line for [OpenSES](https://openses.email), the open-source email platform on your own Amazon SES. Send email, see what happened to it, manage contacts, automations and suppressions, and answer the inbox from a terminal or a script.
 
 No dependencies. Needs Node 20 or later.
 
@@ -55,7 +55,7 @@ openses emails cancel em_…       # a scheduled one
 ```bash
 openses contacts add jane@example.com --name Jane --topic "Product news" --prop plan=pro
 openses contacts list --topic "Product news"
-openses sequences enroll seq_… jane@example.com
+openses automations enroll seq_… jane@example.com
 openses suppressions add bounced@example.com --note "asked to be removed"
 openses templates push welcome --subject "Welcome, {{first_name}}" --html-file welcome.html
 openses threads list --unread
