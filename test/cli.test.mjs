@@ -102,7 +102,7 @@ test("commands reach the routes the API serves", async () => {
       ["contacts", "list", "--unsubscribed", "--topic", "News"], ["contacts", "add", "a@example.com", "--name", "A", "--topic", "News", "--prop", "plan=pro"], ["contacts", "unsubscribe", "c1"], ["contacts", "rm", "c1"],
       ["sequences", "enroll", "s1", "a@example.com"], ["sequences", "stop", "s1", "c1"],
       ["suppressions", "add", "a@example.com", "--note", "asked"], ["suppressions", "rm", "a+b@example.com"],
-      ["templates", "push", "Welcome", "--subject", "Hi", "--html", "<p>x</p>"], ["threads", "reply", "t1", "--text", "Thanks"], ["threads", "archive", "t1"],
+      ["templates", "push", "Welcome", "--subject", "Hi", "--html", "<p>x</p>"], ["threads", "reply", "t1", "--text", "Thanks"], ["threads", "draft", "t1", "--text", "Hi"], ["threads", "draft", "t1", "--discard"], ["threads", "archive", "t1"],
       ["webhooks", "add", "https://example.com/hook", "--event", "email.delivered,email.bounced"], ["webhooks", "rm", "wh1"], ["domains"], ["topics"], ["inboxes"],
     ];
     for (const args of runs) { const r = await cli(args, { env }); assert.equal(r.code, 0, `${args.join(" ")}: ${r.stderr}`); }
@@ -111,14 +111,15 @@ test("commands reach the routes the API serves", async () => {
       "GET /v1/contacts?topic=News&subscribed=false", "POST /v1/contacts", "POST /v1/contacts/c1/unsubscribe", "DELETE /v1/contacts/c1",
       "POST /v1/automations/s1/enroll", "POST /v1/automations/s1/stop",
       "POST /v1/suppressions", "DELETE /v1/suppressions/a%2Bb%40example.com",
-      "PUT /v1/templates", "POST /v1/threads/t1/reply", "PATCH /v1/threads/t1",
+      "PUT /v1/templates", "POST /v1/threads/t1/reply", "PUT /v1/threads/t1/draft", "DELETE /v1/threads/t1/draft", "PATCH /v1/threads/t1",
       "POST /v1/webhooks", "DELETE /v1/webhooks/wh1", "GET /v1/domains", "GET /v1/topics", "GET /v1/inboxes",
     ]);
     assert.deepEqual(a.seen[3].body, { email: "a@example.com", name: "A", topics: ["News"], properties: { plan: "pro" } });
     assert.deepEqual(a.seen[6].body, { email: "a@example.com" });
     assert.deepEqual(a.seen[7].body, { contact_id: "c1" });
-    assert.deepEqual(a.seen[12].body, { archived: true });
-    assert.deepEqual(a.seen[13].body, { url: "https://example.com/hook", events: ["email.delivered", "email.bounced"] });
+    assert.deepEqual(a.seen[12].body, { text: "Hi" });
+    assert.deepEqual(a.seen[14].body, { archived: true });
+    assert.deepEqual(a.seen[15].body, { url: "https://example.com/hook", events: ["email.delivered", "email.bounced"] });
   } finally { a.close(); }
 });
 

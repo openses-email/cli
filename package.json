@@ -1,6 +1,6 @@
 {
   "name": "openses-cli",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Command line for OpenSES: send email, check delivery, manage contacts, automations and suppressions, and answer the inbox on your own Amazon SES.",
   "type": "module",
   "bin": {

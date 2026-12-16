@@ -57,6 +57,7 @@ Inbox
   threads list                  --unread, --archived, --inbox <address or id>, --q, --limit, --offset
   threads get <id>
   threads reply <id>            --text <text>, or pipe the reply on stdin
+  threads draft <id>            Keep a reply without sending: --text <text> or stdin; --replace, --discard
   threads archive|unarchive|read|unread <id>
 
 Account
@@ -162,7 +163,7 @@ function ask(question, hidden = false) {
 
 // ----- commands -----
 const OPTIONS = {
-  json: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
+  json: { type: "boolean" }, discard: { type: "boolean" }, replace: { type: "boolean" }, help: { type: "boolean", short: "h" }, version: { type: "boolean", short: "v" },
   "api-key": { type: "string" }, "api-url": { type: "string" },
   from: { type: "string" }, to: { type: "string", multiple: true }, cc: { type: "string", multiple: true }, bcc: { type: "string", multiple: true }, "reply-to": { type: "string", multiple: true },
   subject: { type: "string" }, html: { type: "string" }, text: { type: "string" }, "html-file": { type: "string" }, "text-file": { type: "string" },
@@ -309,6 +310,13 @@ async function run(argv) {
         if (!text) throw usage("Missing --text, or pipe the reply on stdin.");
         const t = await call(cfg, "POST", `/threads/${id()}/reply`, { body: { text, html: f.html } });
         return show(t, `Replied to ${t.with}.`);
+      }
+      if (sub === "draft") {
+        if (f.discard) { await call(cfg, "DELETE", `/threads/${id()}/draft`); return show({ discarded: true }, "Draft discarded."); }
+        const text = f.text || (await stdin());
+        if (!text) throw usage("Missing --text, or pipe the draft on stdin.");
+        const r = await call(cfg, "PUT", `/threads/${id()}/draft`, { body: { text, html: f.html, replace: f.replace ? true : undefined } });
+        return show(r, "Draft saved. It waits in the conversation for someone to review and send.");
       }
       const patch = { archive: { archived: true }, unarchive: { archived: false }, read: { unread: false }, unread: { unread: true } }[sub];
       if (patch) { const t = await call(cfg, "PATCH", `/threads/${id()}`, { body: patch }); return show(t, `${t.subject}: ${[t.unread ? "unread" : "read", t.archived && "archived"].filter(Boolean).join(", ")}.`); }

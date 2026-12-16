@@ -60,6 +60,7 @@ openses suppressions add bounced@example.com --note "asked to be removed"
 openses templates push welcome --subject "Welcome, {{first_name}}" --html-file welcome.html
 openses threads list --unread
 openses threads reply th_… --text "Thanks, we are on it."
+openses threads draft th_… --text "Thanks, we are on it."   # kept for a person to review and send
 openses webhooks add https://example.com/hooks/openses --event email.delivered --event email.bounced
 openses domains
 ```
